@@ -77,7 +77,7 @@ internal fun PhonePlayerActivity.syncPlaybackLockUi() {
         progressLandSeek.isEnabled = !locked
         progressLandSeek.alpha = if (locked) .55f else 1f
         playerLandPlay.tint = if (locked) 0x66FFFFFF else android.graphics.Color.WHITE
-        listOf(chipSpeed, chipQuality, chipDanmaku, chipEpisode).forEach { chip ->
+        listOf(chipSpeed, chipQuality, chipEpisode).forEach { chip ->
             chip.isEnabled = !locked
             chip.alpha = if (locked) .45f else 1f
         }

@@ -46,7 +46,12 @@ internal object PhonePlayerEpisodePanels {
         onShown()
     }
 
-    /** 横屏选集：TV 式底部限高浮层。每行 10 个。 */
+    /**
+     * 横屏选集：右侧整高面板，从右滑入。
+     *
+     * 平板横屏底部整宽网格左右跨度太大（第 1 集在最左、第 10 集在最右），
+     * 改成右侧限宽面板后所有集数都在右手边。每行 5 个，与竖屏一致。
+     */
     fun showLandscape(
         context: Context,
         sheet: PhoneSheet,
@@ -57,10 +62,9 @@ internal object PhonePlayerEpisodePanels {
         onShown: () -> Unit,
     ) {
         sheet.show(
-            "选集",
+            "选集 · 正在看第 ${index + 1} 集",
             landscape = true,
-            heightFraction = .78f,
-            showHeader = false,
+            sidePanel = true,
             notifyHostOnUserDismiss = false,
         ) { panel ->
             panel.addView(
@@ -68,12 +72,10 @@ internal object PhonePlayerEpisodePanels {
                     context, detail.episodes.size, index,
                     pageSize = library?.episodePageSize ?: 20,
                     compact = false,
-                    columns = 10,
+                    columns = 5,
                     maxGridHeight = Int.MAX_VALUE,
                     edgeTurn = library?.episodeEdgeTurn ?: true,
                     swipePages = true,
-                    tvStyle = true,
-                    tvSideInsetDp = 29,
                 ) { i ->
                     sheet.dismiss()
                     if (i != index) onPlay(i)

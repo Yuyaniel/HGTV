@@ -269,7 +269,7 @@ internal fun PhonePlayerActivity.buildLandscapeBottomControls() {
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
     ))
 
-    // ── 第三行：播放控制栏（左）+ 倍速 / 画质 / 弹幕 / 选集 / 锁定（右）──
+    // ── 第三行：播放控制栏（左）+ 倍速 / 画质 / 选集 / 锁定（右）──
     val line2 = android.widget.LinearLayout(this).apply {
         orientation = android.widget.LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -324,10 +324,6 @@ internal fun PhonePlayerActivity.buildLandscapeBottomControls() {
     // 倍速点开是小列表弹窗，选哪档切哪档；要细调仍可长按画面中间打开播放设置。
     val speed = PhonePlayerViewSupport.chip(this, PlaybackSpeed.label(sessionUserSpeed)) { showSpeedPicker() }
     val quality = PhonePlayerViewSupport.chip(this, "1080P") { openSettings() }
-    // 弹幕快捷开关（与电视播放页底部那颗「弹幕 全屏」同一职责）：
-    // 电视上是遥控器一按就开菜单；手机上一次点击直接切下一档更省事，
-    // 想细调（速度 / 字号 / 透明度）仍然长按中间开播放设置。
-    val danmaku = PhonePlayerViewSupport.chip(this, "弹幕") { cycleDanmaku() }
     val episode = PhonePlayerViewSupport.chip(this, "选集") { openEpisodes() }
     val (lock, lockGlyph) = PhonePlayerViewSupport.lockButton(
         this,
@@ -337,7 +333,6 @@ internal fun PhonePlayerActivity.buildLandscapeBottomControls() {
     }
     line2.addView(speed, PhonePlayerViewSupport.chipLp(this, 0))
     line2.addView(quality, PhonePlayerViewSupport.chipLp(this, PhoneDimen.GAP_SM.toInt()))
-    line2.addView(danmaku, PhonePlayerViewSupport.chipLp(this, PhoneDimen.GAP_SM.toInt()))
     line2.addView(episode, PhonePlayerViewSupport.chipLp(this, PhoneDimen.GAP_SM.toInt()))
     line2.addView(lock, android.widget.LinearLayout.LayoutParams(
         dp(PhonePlayerViewSupport.LANDSCAPE_CHIP_HEIGHT_DP),
@@ -364,7 +359,6 @@ internal fun PhonePlayerActivity.buildLandscapeBottomControls() {
     playerLandSettingsInfoSlot = settingsInfo
     chipSpeedSlot = speed
     chipQualitySlot = quality
-    chipDanmakuSlot = danmaku
     chipEpisodeSlot = episode
     playerLandLockSlot = lock
     playerLandLockGlyphSlot = lockGlyph

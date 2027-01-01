@@ -211,11 +211,9 @@ open class PhonePlayerActivity : PhoneActivity() {
         set(value) { landLockGlyph=value }
     private lateinit var speedChip: TextView
     private lateinit var qualityChip: TextView
-    private lateinit var danmakuChip: TextView
     private lateinit var episodeChip: TextView
     internal val chipSpeed get()=speedChip
     internal val chipQuality get()=qualityChip
-    internal val chipDanmaku get()=danmakuChip
     internal val chipEpisode get()=episodeChip
     internal var chipSpeedSlot: TextView
         get()=speedChip
@@ -223,9 +221,6 @@ open class PhonePlayerActivity : PhoneActivity() {
     internal var chipQualitySlot: TextView
         get()=qualityChip
         set(value) { qualityChip=value }
-    internal var chipDanmakuSlot: TextView
-        get()=danmakuChip
-        set(value) { danmakuChip=value }
     internal var chipEpisodeSlot: TextView
         get()=episodeChip
         set(value) { episodeChip=value }

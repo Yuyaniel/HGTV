@@ -28,9 +28,7 @@ import com.hgtv.star.shared.ui.SoftStyle
  * | --- | --- |
  * | 竖屏 | 底部整宽、直角 |
  * | 横屏 | 底部整宽、限高、直角 |
- *
- * 横屏也不再铺成整高右抽屉：选集/设置内容多时右侧整高会显得过大，
- * 底部限高浮层更接近 TV 端，网格放不下时只在面板内部滚动。
+ * | 右侧面板 | 右侧整高、限宽，从右滑入（横屏选集，平板上不用左右大跨度够） |
  */
 class PhoneSheet(private val host: FrameLayout) {
 
@@ -93,6 +91,11 @@ class PhoneSheet(private val host: FrameLayout) {
          * 选集是播放页上的独立浮层：用户点空白只想收起选集，标题、进度条和返回键应继续留着。
          */
         notifyHostOnUserDismiss: Boolean = true,
+        /**
+         * true：右侧整高限宽面板，从右滑入，代替底部整宽浮层。
+         * 横屏选集用：平板上底部网格左右跨度太大，右侧面板都在右手边。
+         */
+        sidePanel: Boolean = false,
         body: (LinearLayout) -> Unit,
     ) {
         dismiss()
@@ -167,7 +170,9 @@ class PhoneSheet(private val host: FrameLayout) {
         // 减掉标题行与上下内边距：比例说的是**整块面板**，不是滚动区。
         val chrome = dp(if (showHeader) AppConfig.Ui.Phone.PAD_10_DP else 0) + dp(PhoneDimen.GAP_LG) + bottomInset +
             if (showHeader) dp(AppConfig.Ui.Phone.Sheet.HEADER_ROW_HEIGHT_DP) else 0
-        val cap = (screenHeight() * heightFraction).toInt().minus(chrome)
+        // 右侧面板整高：滚动区可用高度是整屏减标题/内边距，不再按比例限高。
+        val cap = (if (sidePanel) screenHeight() else (screenHeight() * heightFraction).toInt())
+            .minus(chrome)
             .coerceAtLeast(dp(AppConfig.Ui.Phone.Sheet.MIN_BODY_HEIGHT_DP))
         val scroller = CappedScrollView(host.context, cap).apply {
             addView(inner, ViewGroup.LayoutParams(
@@ -214,12 +219,27 @@ class PhoneSheet(private val host: FrameLayout) {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
 
-        val lp = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM
-        )
+        val lp = if (sidePanel) {
+            // 右侧限宽：设计画布横屏宽 640，面板取 260（约四成），且不超过屏宽 45%，
+            // 保证左侧还留得下画面和点空白关闭区。
+            val hostWidth = host.width.takeIf { it > 0 }
+                ?: host.resources.displayMetrics.widthPixels
+            val width = minOf(dp(260), (hostWidth * .45f).toInt())
+                .coerceAtLeast(dp(200).coerceAtMost(hostWidth))
+            FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.RIGHT)
+        } else {
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM
+            )
+        }
         host.addView(panel, lp)
+        if (sidePanel) {
+            // 从右滑入：先整体移到面板宽度之外，再动画归位。
+            panel.translationX = lp.width.toFloat()
+            panel.animate().translationX(0f).setDuration(220).start()
+        }
         scrim = shade
         sheet = panel
         isOpen = true
