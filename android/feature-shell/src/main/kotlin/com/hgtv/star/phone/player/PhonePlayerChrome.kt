@@ -19,6 +19,11 @@ internal fun PhonePlayerActivity.applyChrome() {
         // 勾了任意一项就常驻，四项全没勾才跟着控制层收起来。
     }
     if (!playerChromeVisible) hideCenter()
+    // 底部细进度条：横屏控制层收起时常驻贴底显示；控制层在时已有完整进度条，不重复。
+    if (playerBottomProgressInitialized) {
+        playerBottomProgress.visibility =
+            if (playerLandscapeMode && !playerChromeVisible) View.VISIBLE else View.GONE
+    }
     syncPlayInfoImpl()
     syncPlayerSideControlsVisibility()
 }

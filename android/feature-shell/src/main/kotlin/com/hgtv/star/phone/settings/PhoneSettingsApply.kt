@@ -43,8 +43,6 @@ internal fun PhoneSettingsActivity.applyChoiceImpl(id: String, index: Int) {
             settingsControllerInstance.setDecoder(VideoDecoderMode.entries[index])
         SettingsController.ID_DANMAKU_MODE ->
             settingsControllerInstance.setDanmakuMode(DanmakuMode.entries[index])
-        SettingsController.ID_DANMAKU_SPEED ->
-            settingsControllerInstance.setDanmakuSpeed(DanmakuSpeed.entries[index])
         SettingsController.ID_RECOMMEND_GENDER ->
             settingsControllerInstance.setRecommendGender(listOf("", "male", "female")[index])
         "appearance.uiScale" -> {
@@ -111,6 +109,8 @@ internal fun PhoneSettingsActivity.applySliderImpl(id: String, value: Float) {
             settingsControllerInstance.setVideoScale(value)
         SettingsController.ID_DANMAKU_MODE ->
             settingsControllerInstance.setDanmakuMode(DanmakuMode.fromSlider(value))
+        SettingsController.ID_DANMAKU_SPEED ->
+            settingsControllerInstance.setDanmakuSpeed(DanmakuSpeed.fromFactor(value))
         SettingsController.ID_DANMAKU_MERGE_MIN ->
             settingsControllerInstance.setDanmakuMergeMin(value.roundToInt())
         SettingsController.ID_DANMAKU_ALPHA ->

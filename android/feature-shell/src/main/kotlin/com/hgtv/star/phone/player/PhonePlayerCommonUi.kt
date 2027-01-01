@@ -136,6 +136,7 @@ internal fun PhonePlayerActivity.buildPlayerCommonUi() {
     playerInfoRowSlot = row
 
     buildPlayerSideControls()
+    buildBottomProgressBar()
 
     val sheet = PhoneSheet(root).apply {
         // **不再给系统导航条留白**（用户规范）：面板贴到屏幕最底边。

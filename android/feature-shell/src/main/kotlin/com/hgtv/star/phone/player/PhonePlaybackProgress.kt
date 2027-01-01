@@ -61,6 +61,9 @@ internal fun PhonePlayerActivity.updateProgress(position: Long, duration: Long) 
         progressLandSeek.progress = permille
         progressLandSeek.secondaryProgress = bufferedPermille
     }
+    if (playerBottomProgressInitialized) {
+        playerBottomProgress.setProgress(permille/1000f,bufferedPermille/1000f)
+    }
     progressLandCurrent.text = com.hgtv.star.core.PlaybackInfoLine.time(position)
     progressLandTotal.text = com.hgtv.star.core.PlaybackInfoLine.time(duration)
     // 时间每分钟才变一次，但网速每秒都在变：两项任意一项开着就按秒刷。

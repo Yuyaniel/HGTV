@@ -261,6 +261,7 @@ internal fun PhonePlayerActivity.onAdvanced(
     if (nextIndex !in d.episodes.indices) return
     // 自动 transition 与 READY 兜底可能先后到达；第二次不再重复落盘 / 切 UI。
     if (nextIndex == index) return
+    if (completedPrevious) showAutoNextEpisodeHint(nextIndex)
     finishAdvanced(
         nextData = d,
         nextIndex = nextIndex,

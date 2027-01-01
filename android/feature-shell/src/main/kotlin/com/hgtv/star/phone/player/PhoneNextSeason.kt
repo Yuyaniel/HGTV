@@ -44,7 +44,10 @@ internal fun PhonePlayerActivity.next() {
         stopForSleepForNextSeason()
         return
     }
-    if (index + 1 < d.episodes.size) play(index + 1) else advanceToNextSeasonOrFinish(d)
+    if (index + 1 < d.episodes.size) {
+        showAutoNextEpisodeHint(index + 1)
+        play(index + 1)
+    } else advanceToNextSeasonOrFinish(d)
 }
 
 /**

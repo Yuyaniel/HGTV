@@ -174,6 +174,12 @@ open class PhonePlayerActivity : PhoneActivity() {
         get()=landPlay
         set(value) { landPlay=value }
     private lateinit var landCurrent: TextView
+    private lateinit var bottomProgress: PhoneBottomProgressView
+    internal val playerBottomProgress get()=bottomProgress
+    internal var playerBottomProgressSlot: PhoneBottomProgressView
+        get()=bottomProgress
+        set(value) { bottomProgress=value }
+    internal val playerBottomProgressInitialized get()=::bottomProgress.isInitialized
     private lateinit var landSeek: SeekBar
     private lateinit var landTotal: TextView
     internal val progressLandCurrent get()=landCurrent

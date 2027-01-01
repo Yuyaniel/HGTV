@@ -114,18 +114,44 @@ enum class DanmakuMode(val storedValue: String, val label: String, val hint: Str
 }
 
 /**
- * 弹幕的移动速度档位。
+ * 弹幕的移动速度（连续倍率，滑块调节）。
  *
  * [factor] 是「标准档速度」的倍数：弹幕画面上所有弹幕**同速**（见 [com.hgtv.star.shared.media.DanmakuView]），
  * 因此换档不会让快的追上慢的——只改变整体横穿画面的时间。
  * 慢速是给长句子留的阅读时间，快速是给弹幕特别密的视频留的通行能力。
  */
-enum class DanmakuSpeed(val storedValue: String, val label: String, val factor: Float, val hint: String) {
-    SLOW("slow","慢速",0.75f,"慢速 · 长句子读得完"),
-    NORMAL("normal","标准",1f,"标准 · 默认速度"),
-    FAST("fast","快速",1.5f,"快速 · 弹幕特别密时用");
+class DanmakuSpeed private constructor(val factor: Float) {
+    /** 落盘值就是倍率本身（"1.25"）；旧版三档的 "slow/normal/fast" 在 [fromStored] 里兼容。 */
+    val storedValue: String get() = String.format(Locale.US,"%.2f",factor)
+    val label: String get() = String.format(Locale.US,"%.2f×",factor)
+    val hint: String get() = label
+    /** 旧三档里的最近一档下标：电视菜单 / 遥控联动仍按三档选时用。 */
+    val ordinal: Int get() = entries.indices.minByOrNull { kotlin.math.abs(entries[it].factor-factor) } ?: 1
+    override fun equals(other: Any?) = other is DanmakuSpeed && factor==other.factor
+    override fun hashCode() = factor.hashCode()
+    override fun toString() = label
 
-    companion object { fun fromStored(value: String?) = entries.firstOrNull { it.storedValue==value } ?: NORMAL }
+    companion object {
+        const val MIN=0.5f
+        const val MAX=2f
+        const val STEP=0.05f
+        val SLOW=DanmakuSpeed(0.75f)
+        val NORMAL=DanmakuSpeed(1f)
+        val FAST=DanmakuSpeed(1.5f)
+        /** 旧三档（电视端菜单仍用）；手机端已改滑块连续调节。 */
+        val entries=listOf(SLOW,NORMAL,FAST)
+        /** 滑块值吸附到 0.05 一档并夹在 [MIN]–[MAX]。 */
+        fun fromFactor(value: Float): DanmakuSpeed {
+            val snapped=(value/STEP).roundToInt()*STEP
+            return DanmakuSpeed(snapped.coerceIn(MIN,MAX))
+        }
+        fun fromStored(value: String?): DanmakuSpeed = when(value) {
+            "slow" -> SLOW
+            "fast" -> FAST
+            "normal",null -> NORMAL
+            else -> value.toFloatOrNull()?.let { fromFactor(it) } ?: NORMAL
+        }
+    }
 }
 
 /**

@@ -268,11 +268,12 @@ fun buildPlaybackSettingsRows(
         }
     )
 
-    val danmakuSpeeds = DanmakuSpeed.entries
+    // 弹幕速度滑块：0.50×–2.00×、每 0.05× 一档，不再只有慢/标准/快三档。
     panel.addView(
-        PhoneSheet.row(host, "弹幕速度", danmakuSpeeds.map { it.label },
-            danmakuSpeeds.indexOf(lib.danmakuSpeed).coerceAtLeast(0), perLine = perLine) { i ->
-            lib.danmakuSpeed = danmakuSpeeds[i]
+        PhoneSheet.sliderRow(host, "弹幕速度",
+            DanmakuSpeed.MIN, DanmakuSpeed.MAX, DanmakuSpeed.STEP,
+            lib.danmakuSpeed.factor, { DanmakuSpeed.fromFactor(it).label }) { value ->
+            lib.danmakuSpeed = DanmakuSpeed.fromFactor(value)
             onDanmaku?.invoke()
         }
     )

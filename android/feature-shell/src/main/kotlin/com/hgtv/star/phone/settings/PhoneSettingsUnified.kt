@@ -291,11 +291,14 @@ internal fun PhoneSettingsActivity.renderUnifiedPlayback() {
                 settingsLibrary.danmakuMode.optionLabel,
                 DanmakuMode.entries.map { it.optionLabel },
             ),
-            SettingRowSpec.Choice(
+            SettingRowSpec.Slider(
                 SettingsController.ID_DANMAKU_SPEED,
                 "弹幕速度",
+                settingsLibrary.danmakuSpeed.factor,
+                DanmakuSpeed.MIN,
+                DanmakuSpeed.MAX,
+                DanmakuSpeed.STEP,
                 settingsLibrary.danmakuSpeed.label,
-                DanmakuSpeed.entries.map { it.label },
             ),
             SettingRowSpec.Switch(
                 SettingsController.ID_DANMAKU_MERGE,
@@ -487,6 +490,7 @@ internal fun PhoneSettingsActivity.valueLabelForImpl(id: String, value: Float): 
     SettingsController.ID_SPEED -> PlaybackSpeed.label(value)
     SettingsController.ID_VIDEO_SCALE -> "${value.roundToInt()}%"
     SettingsController.ID_DANMAKU_MODE -> DanmakuMode.fromSlider(value).optionLabel
+    SettingsController.ID_DANMAKU_SPEED -> DanmakuSpeed.fromFactor(value).label
     SettingsController.ID_DANMAKU_MERGE_MIN -> "${value.roundToInt()} 条"
     SettingsController.ID_DANMAKU_ALPHA -> DanmakuStyle.percent(value)
     "playback.seekStep" -> "${value.roundToInt()} 秒"
