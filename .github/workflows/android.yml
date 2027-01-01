@@ -5,6 +5,7 @@ on:
     branches: [main, dev]
   pull_request:
     branches: [main, dev]
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -36,5 +37,14 @@ jobs:
             :app:assembleDebug \
             --stacktrace \
             --console=plain
+      - name: Upload debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: |
+            android/app/build/outputs/apk/**/*.apk
+            app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
       - name: Build and verify player kernels
         run: tools/player-kernels/build.sh
