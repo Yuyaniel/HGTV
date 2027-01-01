@@ -19,7 +19,7 @@ import com.hgtv.star.phone.ui.dp
  */
 internal class PhoneBottomProgressView(context: Context) : View(context) {
     private val trackPaint = Paint().apply { color = 0x4DFFFFFF }
-    private val bufferedPaint = Paint().apply { color = 0x80FFFFFF }
+    private val bufferedPaint = Paint().apply { color = 0x80FFFFFF.toInt() }
     private val playedPaint = Paint()
     private var fraction = 0f
     private var bufferedFraction = 0f
