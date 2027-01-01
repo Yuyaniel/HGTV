@@ -321,8 +321,8 @@ internal fun PhonePlayerActivity.buildLandscapeBottomControls() {
         0, 1, 1f
     ))
 
-    // 倍速与弹幕一样，点一次就换下一档；要细调仍可长按画面中间打开播放设置。
-    val speed = PhonePlayerViewSupport.chip(this, PlaybackSpeed.label(sessionUserSpeed)) { cycleSpeed() }
+    // 倍速点开是小列表弹窗，选哪档切哪档；要细调仍可长按画面中间打开播放设置。
+    val speed = PhonePlayerViewSupport.chip(this, PlaybackSpeed.label(sessionUserSpeed)) { showSpeedPicker() }
     val quality = PhonePlayerViewSupport.chip(this, "1080P") { openSettings() }
     // 弹幕快捷开关（与电视播放页底部那颗「弹幕 全屏」同一职责）：
     // 电视上是遥控器一按就开菜单；手机上一次点击直接切下一档更省事，

@@ -4,6 +4,7 @@ package com.hgtv.star.phone
 import com.hgtv.star.shared.ui.UiText
 import android.view.View
 import com.hgtv.star.core.PlaybackSpeed
+import com.hgtv.star.phone.ui.PhoneDialog
 
 internal fun PhonePlayerActivity.syncChips() {
     syncLandscapeSettingsInfoForChips()
@@ -59,28 +60,33 @@ internal fun PhonePlayerActivity.cycleDanmaku() {
 }
 
 /**
- * 倍速快捷开关：点一次切到下一档，与弹幕按钮同一种操作。
+ * 倍速选择：点倍速按钮弹出小列表，选哪档立刻切到哪档。
  *
- * 快捷按钮只走 0.50 → 1.00 → 1.50 → 2.00 → 2.50 → 3.00 → 0.50 六个粗档位；写入书库，
- * 推荐页接手时读到的也是刚切好的这一档。
+ * 弹窗里只有 1.00 → 1.25 → 1.50 → 1.75 → 2.00 → 2.50 → 3.00 七个常用档位，
+ * 当前档位高亮；点弹窗外面或返回键直接关掉，不改倍速。选中后写入书库，
+ * 推荐页接手时读到的也是刚选好的这一档。
  *
- * 精确到 0.05× 的完整区间在播放设置滑杆里，快捷按钮不承担连续调节。
+ * 精确到 0.05× 的完整区间（0.50×–3.00×）仍在播放设置滑杆里，弹窗不承担连续调节；
+ * 当前倍速不在七档里时（滑杆调出来的），列表里不高亮任何一项，选一项即覆盖。
  */
-internal fun PhonePlayerActivity.cycleSpeed() {
+internal fun PhonePlayerActivity.showSpeedPicker() {
     if (playerControlsLocked) return
     val lib = library ?: return
     val options = PlaybackSpeed.quickOptions
-    val current = options.indexOfFirst { kotlin.math.abs(it - chipUserSpeed) < .001f }
-        .takeIf { it >= 0 } ?: options.indexOf(1f).coerceAtLeast(0)
-    val next = options[(current + 1) % options.size]
-    endTempSpeedForChips()
-    chipUserSpeed = next
-    lib.playbackSpeed = next
-    player?.setPlaybackSpeed(next)
-    syncChips()
-    hint.text = UiText.get(com.hgtv.star.shared.R.string.ui_0026, PlaybackSpeed.label(next))
-    hint.visibility = View.VISIBLE
-    hint.bringToFront()
-    val token = chipHintToken
-    root.postDelayed({ if (chipHintToken == token) hint.visibility = View.GONE }, 900)
+    val selected = options.indexOfFirst { kotlin.math.abs(it - chipUserSpeed) < .001f }
+    PhoneDialog(this, "倍速")
+        .choices(options.map { PlaybackSpeed.label(it) }, selected) { index ->
+            val next = options[index]
+            endTempSpeedForChips()
+            chipUserSpeed = next
+            lib.playbackSpeed = next
+            player?.setPlaybackSpeed(next)
+            syncChips()
+            hint.text = UiText.get(com.hgtv.star.shared.R.string.ui_0026, PlaybackSpeed.label(next))
+            hint.visibility = View.VISIBLE
+            hint.bringToFront()
+            val token = chipHintToken
+            root.postDelayed({ if (chipHintToken == token) hint.visibility = View.GONE }, 900)
+        }
+        .show()
 }

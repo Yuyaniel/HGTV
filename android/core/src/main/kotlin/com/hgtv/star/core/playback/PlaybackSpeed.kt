@@ -15,8 +15,8 @@ object PlaybackSpeed {
         round(MIN+index*STEP)
     }
 
-    /** 手机倍速快捷按钮使用的粗档位；完整区间仍由播放设置里的滑杆提供。 */
-    val quickOptions = listOf(0.5f,1f,1.5f,2f,2.5f,3f)
+    /** 手机倍速弹窗里可选的档位；完整区间仍由播放设置里的滑杆提供。 */
+    val quickOptions = listOf(1f,1.25f,1.5f,1.75f,2f,2.5f,3f)
 
     fun normalize(value: Float): Float {
         if(!value.isFinite()) return MIN
